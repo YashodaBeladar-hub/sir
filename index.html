@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);
+    font-family:'Poppins',sans-serif;
+    overflow:hidden;
+}
+
+/* Fireworks */
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+}
+
+/* Envelope */
+.envelope{
+    width:92%;
+    max-width:440px;
+    height:300px;
+    position:relative;
+    cursor:pointer;
+    perspective:1200px;
+}
+
+/* Back */
+.back{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg,#2b5876,#4e4376);
+    border-radius:14px;
+    box-shadow:0 25px 45px rgba(0,0,0,0.5);
+}
+
+/* Flap */
+.flap{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:50%;
+    background:linear-gradient(135deg,#ff9966,#ff5e62);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top;
+    transition:1s;
+    z-index:3;
+}
+
+/* Letter */
+.letter{
+    position:absolute;
+    left:14px;
+    right:14px;
+    bottom:14px;
+    height:85%;
+    background:#fff;
+    border-radius:12px;
+    padding:24px;
+    text-align:center;
+    transform:translateY(70%);
+    transition:1s;
+    overflow:hidden;
+}
+
+/* Open */
+.envelope.open .flap{ transform:rotateX(-140deg); }
+.envelope.open .letter{ transform:translateY(0); }
+
+/* Messages */
+.msg{ display:none; }
+.msg.active{ display:block; animation:fade 1s; }
+
+@keyframes fade{
+    from{opacity:0; transform:translateY(15px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.letter h2{ color:#2c5364; margin:6px 0; }
+.letter p{ color:#333; font-size:16px; line-height:1.6; }
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/audio/2022/10/25/audio_2b1f94f6ff.mp3">
+</audio>
+
+<div class="envelope" id="env">
+    <div class="back"></div>
+    <div class="flap"></div>
+
+    <div class="letter">
+        <div class="msg active">
+            <h2>🎉 Happy New Year 2026 🎉</h2>
+            <p>May this year bring happiness, peace, and success.</p>
+        </div>
+
+        <div class="msg">
+            <h2>🌸 New Beginning</h2>
+            <p>
+                Happy New Year, Rishab Sir! 🎉🎆<br>
+                Thank you for your guidance, patience, and inspiration 📚🌟<br>
+                May this new year bring you good health, happiness, and success 🌿😊✨
+            </p>
+        </div>
+
+        <div class="msg">
+            <h2>🌟 Keep Smiling</h2>
+            <p>
+                Your lessons inspire us to learn and grow,<br>
+                We’re thankful for all the care you show. 💐📖
+            </p>
+        </div>
+
+        <div class="msg">
+            <h2>💌 Best Wishes</h2>
+            <p>
+                Stay healthy, stay blessed,<br>
+                May 2026 be your best!
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+const env = document.getElementById("env");
+const msgs = document.querySelectorAll(".msg");
+const music = document.getElementById("music");
+
+let opened = false;
+let index = 0;
+let slideInterval;
+
+env.addEventListener("click", () => {
+    if (opened) return;
+
+    opened = true;
+    env.classList.add("open");
+    music.play();
+
+    slideInterval = setInterval(() => {
+        msgs[index].classList.remove("active");
+        index++;
+
+        if (index < msgs.length) {
+            msgs[index].classList.add("active");
+        } else {
+            clearInterval(slideInterval);
+
+            // ✅ Auto close after 5 seconds
+            setTimeout(() => {
+                env.classList.remove("open");
+
+                // reset animation
+                opened = false;
+                index = 0;
+                msgs.forEach(m => m.classList.remove("active"));
+                msgs[0].classList.add("active");
+            }, 3000);
+        }
+    }, 3500);
+});
+
+/* Fireworks */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+window.onresize = () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+};
+
+const particles = [];
+
+function firework() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height / 2;
+    const colors = ["#ff4e50","#f9d423","#24c6dc","#abecd6","#ff9a9e"];
+
+    for (let i = 0; i < 45; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = Math.random() * 5 + 2;
+        particles.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            alpha: 1,
+            color: colors[Math.floor(Math.random() * colors.length)]
+        });
+    }
+
+    ctx.font = "bold 70px Poppins";
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.textAlign = "center";
+    ctx.fillText("2026", canvas.width / 2, canvas.height / 2);
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.02;
+
+        ctx.fillStyle = `rgba(${hex(p.color)},${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p.alpha <= 0) particles.splice(i, 1);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+function hex(c) {
+    const h = c.replace("#", "");
+    return `${parseInt(h.substr(0,2),16)},${parseInt(h.substr(2,2),16)},${parseInt(h.substr(4,2),16)}`;
+}
+
+setInterval(firework, 1200);
+animate();
+
+</script>
+
+</body>
+</html>
